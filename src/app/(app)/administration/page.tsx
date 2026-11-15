@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GalleryHorizontalEnd, KeyRound, UserMinus, ListChecks, SlidersHorizontal, UsersRound, Network } from "lucide-react";
+import { GalleryHorizontalEnd, KeyRound, ShieldAlert, UserMinus, ListChecks, SlidersHorizontal, UsersRound, Network } from "lucide-react";
 import { AdminLink, PageTitle } from "@/components/admin/AdminCard";
 import { hasAny, requirePermission } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
@@ -50,6 +50,15 @@ export default async function AdministrationPage() {
             title="Bannières de l'accueil"
             detail="Messages animés qui défilent sur l'accueil : textes, images, effets"
             accent="var(--color-gold)"
+          />
+        )}
+        {hasAny(access, ["roles.manage", "audit.view"]) && (
+          <AdminLink
+            href="/administration/securite"
+            icon={<ShieldAlert aria-hidden className="size-6" />}
+            title="Journal de sécurité"
+            detail="Connexions échouées, numéros bloqués, activités suspectes"
+            accent="var(--color-night)"
           />
         )}
         {hasAny(access, ["roles.manage"]) && (

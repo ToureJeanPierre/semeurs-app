@@ -90,7 +90,11 @@ export async function readChallenge(
  * Chemins accessibles sans être connecté. Tout le reste exige une session.
  */
 // /api/cron : protégé par son propre secret (CRON_SECRET) ; /p : liens publics à jeton (position du domicile).
-export const PUBLIC_PATHS = ["/connexion", "/hors-ligne", "/api/passkey/authenticate", "/api/cron", "/api/position", "/p"];
+// /api/push et /api/cron sont appelés par la base et par Vercel, protégés par leur propre secret.
+export const PUBLIC_PATHS = ["/connexion", "/hors-ligne", "/api/passkey/authenticate", "/api/cron", "/api/push", "/api/position", "/p"];
+
+/** Routes appelées de serveur à serveur (secret « Bearer ») : pas de contrôle d'origine du navigateur. */
+export const SERVER_TO_SERVER_PATHS = ["/api/cron", "/api/push"];
 
 /** Chemins accessibles connecté mais verrouillé. */
 export const LOCKED_ALLOWED_PATHS = ["/deverrouiller", "/api/passkey/authenticate"];

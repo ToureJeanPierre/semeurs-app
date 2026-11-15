@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { bearerMatches } from "@/lib/security";
 
 /**
  * Tâches quotidiennes, appelées par Vercel Cron chaque matin à 6 h (heure d'Abidjan = UTC) :
@@ -20,8 +21,7 @@ const JOBS = [
 ] as const;
 
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
   const admin = createAdminClient();

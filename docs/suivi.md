@@ -500,3 +500,10 @@ créer le projet Vercel lié au dépôt, y écrire les variables (`NEXT_PUBLIC_S
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `APP_LOCK_SECRET` généré
 aléatoirement), déployer, puis régler Site URL / Redirect URLs dans Supabase — sans qu'aucune
 clé ne passe dans la conversation.
+
+
+## 15/11/2026 — Audit de sécurité
+
+Rapport complet : `docs/securite-audit-2026-11.md`. Limite de tentatives de connexion, journal de
+sécurité (Administration), en-têtes de sécurité et CSP, protection CSRF des routes `/api`, URL de
+retour Supabase restreintes, notifications push réparées. Aucun secret fuité, aucune clé à révoquer.

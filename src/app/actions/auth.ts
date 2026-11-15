@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { parseIvorianPhone, phoneToAuthEmail } from "@/lib/phone";
+import { logSecurityEvent, loginWaitSeconds, maskPhone } from "@/lib/security";
 import {
   clearDeviceLock,
   clearUnlock,
@@ -42,16 +43,25 @@ export async function loginWithPassword(_prev: FormState, formData: FormData): P
     };
   }
 
+  // Limite des tentatives : après 5 échecs sur ce numéro (ou 30 depuis ce réseau), 15 minutes d'attente.
+  const subject = maskPhone(phone.e164);
+  const wait = await loginWaitSeconds(subject);
+  if (wait > 0) {
+    return { error: `Trop de tentatives. Pour votre sécurité, réessayez dans ${Math.ceil(wait / 60)} minutes.` };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email: phoneToAuthEmail(phone),
     password: parsed.data.password,
   });
   if (error || !data.user) {
+    await logSecurityEvent("login_failed", subject);
     // Message volontairement identique : on ne révèle pas si le numéro existe.
     return { error: "Numéro ou mot de passe incorrect. Vérifiez et réessayez." };
   }
 
+  await logSecurityEvent("login_ok", subject);
   await setUnlocked(data.user.id);
   redirect("/");
 }
@@ -66,8 +76,14 @@ export async function unlockWithPassword(_prev: FormState, formData: FormData): 
   const email = data?.claims?.email as string | undefined;
   if (!data?.claims?.sub || !email) redirect("/connexion");
 
+  const subject = `compte ${data.claims.sub.slice(0, 8)}`;
+  const wait = await loginWaitSeconds(subject);
+  if (wait > 0) return { error: `Trop de tentatives. Réessayez dans ${Math.ceil(wait / 60)} minutes.` };
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "Mot de passe incorrect. Réessayez." };
+  if (error) {
+    await logSecurityEvent("unlock_failed", subject);
+    return { error: "Mot de passe incorrect. Réessayez." };
+  }
 
   await setUnlocked(data.claims.sub);
   redirect("/");
@@ -119,8 +135,13 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
   if (!email) redirect("/connexion");
 
   // On vérifie d'abord l'ancien mot de passe.
+  const subject = `compte ${String(data?.claims?.sub ?? "").slice(0, 8)}`;
+  if ((await loginWaitSeconds(subject)) > 0) return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
   const { error: checkError } = await supabase.auth.signInWithPassword({ email, password: parsed.data.current });
-  if (checkError) return { fieldErrors: { current: "Mot de passe actuel incorrect." } };
+  if (checkError) {
+    await logSecurityEvent("unlock_failed", subject);
+    return { fieldErrors: { current: "Mot de passe actuel incorrect." } };
+  }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.next });
   if (error) return { error: "Le changement a échoué. Réessayez dans un instant." };
   return { success: "Votre mot de passe est changé." };

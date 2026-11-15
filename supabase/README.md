@@ -77,6 +77,7 @@ avec la même version que le nom du fichier.
 | `20261109100000_group_exit_requests.sql` | Retrait d'un membre (option B) : le responsable demande, l'administration décide (`decide_group_exit`) |
 | `20261109200000_tithes_pastor_only.sql` | Dîmes vues par le pasteur seul : table `tithes`, droit `tithes.view` (rôle Pasteur seul), `tithe_report`, sorties de la caisse et du journal lisible |
 | `20261115000000_committees_event_plan.sql` | Comités d'organisation : type de groupe « Comité », capacité « Plan d'organisation » (`plan_items`, `plan_assignees`, `plan_resources`) |
+| `20261115100000_security_hardening.sql` | Audit de sécurité : journal `security_events` (lecture administrateurs, écriture serveur seul), `login_throttle` (5 échecs / numéro, 30 / IP en 15 min), alerte aux administrateurs, fonctions techniques retirées au public |
 
 Tests des règles RLS : `npm run test:rls` (nécessite `SUPABASE_ACCESS_TOKEN`). Chaque scénario
 s'exécute dans un bloc qui se termine par une exception : rien ne reste en base.

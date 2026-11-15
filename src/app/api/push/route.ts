@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import webpush from "web-push";
+import { z } from "zod";
+import { bearerMatches } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -8,8 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * PUSH_WEBHOOK_SECRET ; sans lui, refus. Les abonnements périmés sont retirés.
  */
 export async function POST(request: NextRequest) {
-  const secret = process.env.PUSH_WEBHOOK_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!bearerMatches(request.headers.get("authorization"), process.env.PUSH_WEBHOOK_SECRET)) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -17,7 +18,17 @@ export async function POST(request: NextRequest) {
   if (!publicKey || !privateKey) return NextResponse.json({ error: "Clés VAPID absentes." }, { status: 500 });
   webpush.setVapidDetails("mailto:lessemeursdelaparole@gmail.com", publicKey, privateKey);
 
-  const { person_id, title, body, link, tag } = (await request.json()) as { person_id: string; title: string; body: string | null; link: string | null; tag: string | null };
+  const parsed = z
+    .object({
+      person_id: z.string().uuid(),
+      title: z.string().max(200),
+      body: z.string().max(1000).nullable().optional(),
+      link: z.string().regex(/^\/[^/]/).max(300).nullable().optional(),
+      tag: z.string().max(100).nullable().optional(),
+    })
+    .safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Demande invalide." }, { status: 400 });
+  const { person_id, title, body, link, tag } = parsed.data;
   const admin = createAdminClient();
   const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("person_id", person_id);
   const payload = JSON.stringify({ title, body: body ?? "", link: link ?? "/notifications", tag: tag ?? undefined });

@@ -4,6 +4,7 @@ import {
   DEVICE_LOCK_COOKIE,
   LOCKED_ALLOWED_PATHS,
   PUBLIC_PATHS,
+  SERVER_TO_SERVER_PATHS,
   UNLOCK_COOKIE,
   baseCookieOptions,
   isUnlocked,
@@ -20,6 +21,21 @@ import { publicEnv, serverEnv } from "@/lib/env";
  *    et que le dernier déverrouillage est trop ancien.
  */
 export async function proxy(request: NextRequest) {
+  // Protection CSRF des routes API : une requête qui modifie quelque chose doit venir de l'application
+  // elle-même (même origine). Les actions de formulaire (Server Actions) sont déjà vérifiées par Next.js.
+  const { pathname: path } = request.nextUrl;
+  if (path.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(request.method) && !matchesPath(path, SERVER_TO_SERVER_PATHS)) {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+    let sameOrigin = false;
+    try {
+      sameOrigin = !!origin && !!host && new URL(origin).host === host;
+    } catch {
+      sameOrigin = false;
+    }
+    if (!sameOrigin) return NextResponse.json({ error: "Origine refusée." }, { status: 403 });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
