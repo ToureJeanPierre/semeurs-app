@@ -474,6 +474,11 @@ d'essai, puis une seule liste de retours).
   caisse, droit `tithes.view` réservé au rôle Pasteur ; page « Dîmes » (à confirmer, bilan annuel
   imprimable) ; la caisse refuse toute dîme ; les traces anciennes du journal ne sont lisibles que
   du pasteur ; numéro du pasteur (07 07 62 46 31) en réglage `tithe_phone`. Test RLS dédié.
+- **Comités d'organisation** (15/11, mariage d'un frère) : type de groupe « Comité » (Président,
+  Vice-président, Secrétaire, Trésorier) avec la capacité « Plan d'organisation » : déroulé par
+  créneaux (jour, heures, lieu, consignes), personnes assignées (prévenues), statut À faire / En cours
+  / Fait que la personne assignée fait avancer, ressources (quantité, budget, dépensé, responsable,
+  fournisseur, statut). Mes créneaux apparaissent dans Mon espace. Réutilisable pour tout événement.
 - **Bilans** (`/bilans`) : bilan du mois ou de l'année, imprimable (cultes et présences, groupes,
   âmes et évangélisation, suivi, réunions, formations, actes, programme) et bilan financier pour qui
   a le droit caisse (soldes, recettes et dépenses par catégorie).

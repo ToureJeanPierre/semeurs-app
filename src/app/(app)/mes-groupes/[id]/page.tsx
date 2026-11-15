@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, CheckSquare, ClipboardList, GraduationCap, Lightbulb, Megaphone, MapPin, Music, Package, ThumbsUp, Trash2, Wallet } from "lucide-react";
 import { ClassChildren } from "@/components/groups/ClassChildren";
+import { EventPlan } from "@/components/groups/EventPlan";
 import { GroupHelpers } from "@/components/groups/GroupHelpers";
 import { GroupExitRequest } from "@/components/groups/GroupExitRequest";
 import { RegisterMemberForm } from "@/components/groups/RegisterMemberForm";
@@ -373,6 +374,8 @@ export default async function GroupHubPage({ params }: PageProps<"/mes-groupes/[
       )}
 
       {has("children") && (leader || canRecord) && <ClassChildren groupId={id} />}
+
+      {has("event_plan") && <EventPlan groupId={id} leader={leader} members={memberOptions} me={access.personId} />}
 
       {leader && group.group_types?.slug !== "family" && <RegisterMemberForm groupId={id} />}
       {leader && <GroupHelpers groupId={id} members={memberOptions} />}

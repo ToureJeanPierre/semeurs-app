@@ -334,4 +334,41 @@ ${as("ue")}
 
     expect(r).toEqual({ giver_sees_own: 1, cashier_sees: 0, admin_sees: 0, admin_report: "denied", tithe_in_church_cash: "denied", pastor_sees: 1 });
   });
+
+  it("comité d'organisation : le bureau planifie, la personne assignée avance sa tâche, les autres ne voient rien", async () => {
+    const r = await runScenario(`
+  insert into public.groups (id, type_id, name) values ('00000000-0000-4000-8000-0000000000c9', (select id from public.group_types where slug = 'committee'), 'Mariage test');
+  insert into public.group_capabilities (group_id, capability_code) values ('00000000-0000-4000-8000-0000000000c9', 'event_plan');
+  insert into public.group_memberships (group_id, person_id, function_id)
+  values ('00000000-0000-4000-8000-0000000000c9', pb, (select f.id from public.group_functions f join public.group_types t on t.id = f.type_id where t.slug = 'committee' and f.rank = 1)),
+         ('00000000-0000-4000-8000-0000000000c9', pc, null);
+${as("ub")}
+  insert into public.plan_items (id, group_id, day, title) values ('00000000-0000-4000-8000-0000000000ca', '00000000-0000-4000-8000-0000000000c9', current_date + 7, 'Décoration');
+  insert into public.plan_assignees (item_id, person_id) values ('00000000-0000-4000-8000-0000000000ca', pc);
+  insert into public.plan_resources (group_id, label, budget, responsible_id) values ('00000000-0000-4000-8000-0000000000c9', 'Chaises', 50000, pc);
+  r := r || '{"president_plans": "allowed"}';
+  reset role;
+  insert into auth.users (id, email, aud, role) values (gen_random_uuid(), 'c@rls.invalid', 'authenticated', 'authenticated');
+  insert into public.users (user_id, person_id) select id, pc from auth.users where email = 'c@rls.invalid';
+  perform set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = 'c@rls.invalid'), 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.set_plan_item_status('00000000-0000-4000-8000-0000000000ca', 'done');
+  select count(*) into n from public.plan_items where id = '00000000-0000-4000-8000-0000000000ca' and status = 'done';
+  r := r || jsonb_build_object('assignee_marks_done', n);
+  begin
+    insert into public.plan_items (group_id, day, title) values ('00000000-0000-4000-8000-0000000000c9', current_date, 'Intrus');
+    r := r || '{"member_plans": "allowed"}';
+  exception when insufficient_privilege then r := r || '{"member_plans": "denied"}';
+  end;
+${as("ua")}
+  select count(*) into n from public.plan_items where group_id = '00000000-0000-4000-8000-0000000000c9';
+  r := r || jsonb_build_object('outsider_sees', n);
+  begin
+    perform public.set_plan_item_status('00000000-0000-4000-8000-0000000000ca', 'todo');
+    r := r || '{"outsider_changes": "allowed"}';
+  exception when insufficient_privilege then r := r || '{"outsider_changes": "denied"}';
+  end;`);
+
+    expect(r).toEqual({ president_plans: "allowed", assignee_marks_done: 1, member_plans: "denied", outsider_sees: 0, outsider_changes: "denied" });
+  });
 });
