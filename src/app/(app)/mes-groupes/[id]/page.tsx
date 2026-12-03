@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, CheckSquare, ClipboardList, GraduationCap, Lightbulb, Megaphone, MapPin, Music, Package, ThumbsUp, Trash2, Wallet } from "lucide-react";
+import { CalendarDays, CheckSquare, ClipboardList, GraduationCap, Lightbulb, Megaphone, MapPin, Music, Package, ThumbsUp, Trash2 } from "lucide-react";
 import { ClassChildren } from "@/components/groups/ClassChildren";
+import { GroupContributions } from "@/components/contributions/GroupContributions";
 import { EventPlan } from "@/components/groups/EventPlan";
 import { GroupHelpers } from "@/components/groups/GroupHelpers";
 import { GroupExitRequest } from "@/components/groups/GroupExitRequest";
@@ -399,12 +400,11 @@ export default async function GroupHubPage({ params }: PageProps<"/mes-groupes/[
             <Megaphone aria-hidden className="size-5 shrink-0" /> Écrire au groupe
           </Link>
         )}
-        {has("contributions") && (
-          <Link href="/cotisations" className="flex min-h-14 items-center justify-center gap-2 rounded-card bg-surface px-2 text-center text-sm font-semibold text-royal shadow-card">
-            <Wallet aria-hidden className="size-5 shrink-0" /> Cotisations
-          </Link>
-        )}
       </div>
+      {/* Les cotisations du groupe restent dans le groupe (03/12/2026). */}
+      {has("contributions") && (
+        <GroupContributions groupId={id} title={group.group_types?.slug === "family" ? "Cotisations de la famille" : "Cotisations du groupe"} />
+      )}
     </div>
   );
 }

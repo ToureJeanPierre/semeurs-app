@@ -33,6 +33,8 @@ export function PageTitle({ title, intro, plain = false }: { title: string; intr
   const same = !!art && title === art.label;
   const eyebrow = art?.label;
   const headline = same ? (art.heroTitle ?? title) : title;
+  // Écran principal d'un onglet, côté fidèles : pas de phrase d'explication (on lit peu).
+  const showIntro = !!intro && !(member && main);
   const picture = art?.heroImage ?? art?.image ?? null;
   const cutout = !!art?.heroImage; // illustration détourée : affichée entière, sans fondu
 
@@ -44,7 +46,7 @@ export function PageTitle({ title, intro, plain = false }: { title: string; intr
           <div className="flex items-center gap-2.5">
             {art &&
               (member ? (
-                <RoundIcon code={art.code} icon={art.icon} size="hero" className="envol-pop" />
+                <RoundIcon code={art.code} icon={art.icon} size="hero" />
               ) : (
                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-royal shadow-[0_6px_16px_-6px_rgb(21_70_184/0.35)]">
                   <ModuleIcon name={art.icon} className="size-6" strokeWidth={1.9} />
@@ -52,12 +54,12 @@ export function PageTitle({ title, intro, plain = false }: { title: string; intr
               ))}
             {eyebrow && <p className="truncate font-display text-base font-medium text-ink/70">{eyebrow}</p>}
           </div>
-          <h1 className={`font-display text-[1.625rem] font-extrabold leading-[1.08] text-night ${member ? "envol-slide" : ""}`}>{headline}</h1>
+          <h1 className="font-display text-[1.625rem] font-extrabold leading-[1.08] text-night">{headline}</h1>
         </div>
         {picture && (
           <div
             aria-hidden
-            className={`relative -my-4 -mr-4 w-[48%] shrink-0 self-stretch ${member ? "envol-float" : ""}`}
+            className="relative -my-4 -mr-4 w-[48%] shrink-0 self-stretch"
             style={
               cutout
                 ? undefined
@@ -77,12 +79,12 @@ export function PageTitle({ title, intro, plain = false }: { title: string; intr
         )}
       </div>
       {/* Ligne 2 : texte et verset sur toute la largeur, lisibles sur un petit écran. */}
-      {(intro || (main && art?.verse)) && (
+      {(showIntro || (main && art?.verse)) && (
         <div className="mt-3 flex flex-col gap-2 border-t border-white/70 pt-3">
-          {intro && <p className="text-[0.9375rem] leading-snug text-ink/80">{intro}</p>}
+          {showIntro && <p className="text-[0.9375rem] leading-snug text-ink/80">{intro}</p>}
           {main && art?.verse && (
             <figure>
-              <blockquote className="text-sm italic leading-snug text-ink/75">« {art.verse} »</blockquote>
+              <blockquote className={`text-sm italic leading-snug text-ink/75 ${member ? "line-clamp-2" : ""}`}>« {art.verse} »</blockquote>
               {art.verseRef && <figcaption className="mt-1 font-display text-sm font-bold text-royal">{art.verseRef}</figcaption>}
             </figure>
           )}

@@ -12,6 +12,7 @@ import { MemberFamily } from "@/components/people/MemberFamily";
 import { GroupHelpers } from "@/components/groups/GroupHelpers";
 import { GroupExitRequest } from "@/components/groups/GroupExitRequest";
 import { ChatEntry } from "@/components/groups/ChatEntry";
+import { GroupContributions } from "@/components/contributions/GroupContributions";
 import { ContactPickerButton } from "@/components/people/ContactPickerButton";
 import { DelegationForm } from "@/components/people/DelegationForm";
 import { Card } from "@/components/ui/Card";
@@ -163,6 +164,7 @@ export default async function FamilyPage() {
           <section key={family.id} aria-labelledby={`f-${family.id}`} className="flex flex-col gap-4">
             <PageTitle title={family.name} intro={`${list.length} membre${list.length > 1 ? "s" : ""}`} />
             <ChatEntry groupId={family.id} label="Discussion de la famille" />
+            <GroupContributions groupId={family.id} title="Cotisations de la famille" />
 
             <Barometer
               {...barometer(list.map((m) => alerts.get(m.person_id)?.level ?? "ok"))}

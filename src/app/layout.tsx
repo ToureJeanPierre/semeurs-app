@@ -72,7 +72,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr-CI"
-      className={`${figtree.variable} ${outfit.variable} ${script.variable} ${rounded.variable} ${envol.variable} h-full antialiased`}
+      className={`${figtree.variable} ${outfit.variable} ${script.variable} ${rounded.variable} ${envol.variable} ${brand.kind === "member" ? "brand-member" : ""} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SplashScreen logo={brand.logo} name={brand.kind === "admin" ? "Administration" : brand.name} />

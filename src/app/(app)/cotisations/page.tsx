@@ -20,30 +20,25 @@ export default async function ContributionsPage() {
   const access = await getAccess();
   const supabase = await createClient();
   const today = todayIso();
-  const [{ data }, { data: myGroups }, { data: managed }, { data: followed }, kinds, methods, { data: groups }] = await Promise.all([
+  const [{ data }, kinds, methods, { data: groups }] = await Promise.all([
     supabase
       .from("contribution_headings")
       .select("*, contribution_payments(id, person_id, amount, status, period, receipt_no, created_at)")
       .order("created_at", { ascending: false }),
-    supabase.rpc("my_groups"),
-    supabase.rpc("my_groups_with", { p_permission: "contributions.manage" }),
-    supabase.rpc("my_groups_with", { p_permission: "contributions.view" }),
     loadValueList("contribution_kind"),
     loadValueList("payment_method"),
     supabase.from("groups").select("id, name"),
   ]);
   const headings = (data ?? []) as HeadingRow[];
-  const mine = new Set(((myGroups ?? []) as { id: string }[]).map((g) => g.id));
-  const followIds = new Set([...((managed ?? []) as { id: string }[]), ...((followed ?? []) as { id: string }[])].map((g) => g.id));
   const churchFollow = hasAny(access, ["contributions.manage", "contributions.view"]);
-  const canLaunch = hasAny(access, ["contributions.manage"]) || (managed ?? []).length > 0;
+  const canLaunch = hasAny(access, ["contributions.manage"]);
   const groupName = (id: string | null) => (id ? (groups ?? []).find((g) => g.id === id)?.name ?? "Groupe" : "Toute l'église");
   const kindLabel = (k: string) => kinds.find((x) => x.value === k)?.label ?? k;
 
-  const concernsMe = headings.filter(
-    (h) => h.status === "open" && h.beneficiary_id !== access.personId && (h.group_id === null || mine.has(h.group_id)),
-  );
-  const following = headings.filter((h) => (h.group_id === null ? churchFollow : churchFollow || followIds.has(h.group_id)));
+  // Ici, seulement les cotisations de toute l'Église : celles d'une famille ou d'une équipe
+  // sont dans la page du groupe (« ce qui se fait dans la famille reste dans la famille »).
+  const concernsMe = headings.filter((h) => h.status === "open" && h.beneficiary_id !== access.personId && h.group_id === null);
+  const following = headings.filter((h) => h.group_id === null && churchFollow);
   const periods = recentPeriods(today, 3);
 
   return (
