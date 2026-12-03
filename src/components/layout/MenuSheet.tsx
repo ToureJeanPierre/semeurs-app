@@ -8,7 +8,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LogOut, X } from "lucide-react";
 import { signOut } from "@/app/actions/auth";
 import { Logo } from "@/components/Logo";
+import { useBrand } from "@/components/BrandProvider";
 import { ModuleIcon } from "@/components/ui/icons";
+import { RoundIcon } from "@/components/ui/RoundIcon";
 import { markMenuNavigation } from "./NavTrail";
 import type { menuLinks } from "@/lib/navigation";
 
@@ -25,6 +27,9 @@ export function MenuSheet({
   items: ReturnType<typeof menuLinks>;
 }) {
   const pathname = usePathname();
+  // Application des fidèles : petites icônes rondes colorées (style « Envol », 03/12/2026).
+  // L'application d'administration garde pour l'instant ses vignettes illustrées.
+  const round = useBrand().kind === "member";
 
   useEffect(() => {
     if (!open) return;
@@ -73,55 +78,97 @@ export function MenuSheet({
               </button>
             </div>
 
-            <motion.ul
-              className="grid flex-1 auto-rows-min grid-cols-3 gap-2 overflow-y-auto p-3"
-              initial="hidden"
-              animate="show"
-              variants={{ show: { transition: { staggerChildren: 0.035, delayChildren: 0.08 } } }}
-            >
-              {items.map((item) => {
-                const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-                return (
-                  <motion.li
-                    key={item.href}
-                    variants={{
-                      hidden: { opacity: 0, y: 16 },
-                      show: { opacity: 1, y: 0 },
-                    }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={() => {
-                        if (!active) markMenuNavigation();
-                        onClose();
+            {round ? (
+              <motion.ul
+                className="grid flex-1 auto-rows-min grid-cols-3 gap-x-1 gap-y-4 overflow-y-auto px-2 py-4"
+                initial="hidden"
+                animate="show"
+                variants={{ show: { transition: { staggerChildren: 0.03, delayChildren: 0.12 } } }}
+              >
+                {items.map((item) => {
+                  const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  return (
+                    <motion.li
+                      key={item.href}
+                      variants={{
+                        hidden: { opacity: 0, scale: 0.4 },
+                        show: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 420, damping: 18 } },
                       }}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex h-full flex-col overflow-hidden rounded-2xl bg-surface p-1 shadow-card transition-transform active:scale-95 ${
-                        active ? "ring-2 ring-royal" : ""
-                      }`}
                     >
-                      <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-b from-[#dceefe] to-[#c4defc]">
-                        {item.image ? (
-                          <Image src={item.image} alt="" fill sizes="110px" unoptimized className="object-cover" />
-                        ) : (
-                          <span className="grid size-full place-items-center text-royal">
-                            <ModuleIcon name={item.icon} className="size-8 drop-shadow-md" strokeWidth={1.7} />
-                          </span>
-                        )}
-                        {item.soon && (
-                          <span className="absolute right-1 top-1 rounded-full bg-gold px-1.5 text-[10px] font-semibold text-night">
-                            Bientôt
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex min-h-10 flex-1 items-center justify-center px-0.5 pt-1 text-center font-display text-xs font-bold leading-tight text-night">
-                        {item.label}
-                      </span>
-                    </Link>
-                  </motion.li>
-                );
-              })}
-            </motion.ul>
+                      <Link
+                        href={item.href}
+                        onClick={() => {
+                          if (!active) markMenuNavigation();
+                          onClose();
+                        }}
+                        aria-current={active ? "page" : undefined}
+                        className="flex min-h-11 flex-col items-center gap-1.5 rounded-2xl px-1 py-1 text-center transition-transform active:scale-90"
+                      >
+                        <span className={`relative rounded-full ${active ? "ring-[3px] ring-royal ring-offset-2 ring-offset-cloud" : ""}`}>
+                          <RoundIcon code={item.code} icon={item.icon} />
+                          {item.soon && (
+                            <span className="absolute -right-2 -top-1 rounded-full bg-gold px-1.5 text-[10px] font-semibold text-night">
+                              Bientôt
+                            </span>
+                          )}
+                        </span>
+                        <span className="font-envol text-[13px] font-semibold leading-tight text-ink">{item.label}</span>
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
+            ) : (
+              <motion.ul
+                className="grid flex-1 auto-rows-min grid-cols-3 gap-2 overflow-y-auto p-3"
+                initial="hidden"
+                animate="show"
+                variants={{ show: { transition: { staggerChildren: 0.035, delayChildren: 0.08 } } }}
+              >
+                {items.map((item) => {
+                  const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  return (
+                    <motion.li
+                      key={item.href}
+                      variants={{
+                        hidden: { opacity: 0, y: 16 },
+                        show: { opacity: 1, y: 0 },
+                      }}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => {
+                          if (!active) markMenuNavigation();
+                          onClose();
+                        }}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex h-full flex-col overflow-hidden rounded-2xl bg-surface p-1 shadow-card transition-transform active:scale-95 ${
+                          active ? "ring-2 ring-royal" : ""
+                        }`}
+                      >
+                        <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-b from-[#dceefe] to-[#c4defc]">
+                          {item.image ? (
+                            <Image src={item.image} alt="" fill sizes="110px" unoptimized className="object-cover" />
+                          ) : (
+                            <span className="grid size-full place-items-center text-royal">
+                              <ModuleIcon name={item.icon} className="size-8 drop-shadow-md" strokeWidth={1.7} />
+                            </span>
+                          )}
+                          {item.soon && (
+                            <span className="absolute right-1 top-1 rounded-full bg-gold px-1.5 text-[10px] font-semibold text-night">
+                              Bientôt
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex min-h-10 flex-1 items-center justify-center px-0.5 pt-1 text-center font-display text-xs font-bold leading-tight text-night">
+                          {item.label}
+                        </span>
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
+            )}
 
             <form
               action={signOut}

@@ -21,7 +21,7 @@ export type AppModule = {
   required_scope: Scope;
 };
 
-export type NavLink = { href: string; label: string; icon: string };
+export type NavLink = { href: string; label: string; icon: string; code: string };
 
 /** Adresse d'un module : sa page s'il est activé, sinon sa page « Bientôt ». */
 export function moduleHref(m: Pick<AppModule, "code" | "href" | "enabled">): string {
@@ -52,11 +52,11 @@ export function bottomNavLinks(modules: AppModule[]): NavLink[] {
   const middle = modules
     .filter((m) => m.nav_position !== null)
     .sort((a, b) => a.nav_position! - b.nav_position!)
-    .map((m) => ({ href: moduleHref(m), label: m.label, icon: m.icon }));
+    .map((m) => ({ href: moduleHref(m), label: m.label, icon: m.icon, code: m.code }));
   return [
-    { href: "/", label: "Accueil", icon: "house" },
+    { href: "/", label: "Accueil", icon: "house", code: "home" },
     ...middle,
-    { href: "/profil", label: "Profil", icon: "user-round" },
+    { href: "/profil", label: "Profil", icon: "user-round", code: "profile" },
   ];
 }
 
@@ -66,16 +66,17 @@ export function bottomNavLinks(modules: AppModule[]): NavLink[] {
  */
 export function menuLinks(modules: AppModule[]): (NavLink & { soon: boolean; description: string | null; image: string | null })[] {
   return [
-    { href: "/", label: "Accueil", icon: "house", soon: false, description: null, image: "/images/modules/home.webp" },
+    { href: "/", label: "Accueil", icon: "house", code: "home", soon: false, description: null, image: "/images/modules/home.webp" },
     ...modules.filter((m) => m.enabled || m.nav_position !== null).map((m) => ({
       href: moduleHref(m),
       label: m.label,
       icon: m.icon,
+      code: m.code,
       soon: !m.enabled,
       description: m.description,
       image: m.image_url,
     })),
-    { href: "/profil", label: "Profil", icon: "user-round", soon: false, description: "Mon compte, verrouillage", image: "/images/modules/profile.webp" },
+    { href: "/profil", label: "Profil", icon: "user-round", code: "profile", soon: false, description: "Mon compte, verrouillage", image: "/images/modules/profile.webp" },
   ];
 }
 
@@ -84,13 +85,14 @@ export function pageArts(modules: AppModule[]): PageArt[] {
   return [
     ...modules
       .filter((m) => m.enabled && m.href)
-      .map((m) => ({ href: m.href!, label: m.label, icon: m.icon, image: m.image_url, heroImage: m.hero_image, heroTitle: m.hero_title, verse: m.verse_text, verseRef: m.verse_ref })),
-    { href: "/profil", label: "Profil", icon: "user-round", image: "/images/modules/profile.webp", heroImage: null, heroTitle: "Mon compte", verse: null, verseRef: null },
+      .map((m) => ({ href: m.href!, code: m.code, label: m.label, icon: m.icon, image: m.image_url, heroImage: m.hero_image, heroTitle: m.hero_title, verse: m.verse_text, verseRef: m.verse_ref })),
+    { href: "/profil", code: "profile", label: "Profil", icon: "user-round", image: "/images/modules/profile.webp", heroImage: null, heroTitle: "Mon compte", verse: null, verseRef: null },
   ];
 }
 
 export type PageArt = {
   href: string;
+  code: string;
   label: string;
   icon: string;
   image: string | null;

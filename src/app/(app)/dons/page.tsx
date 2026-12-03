@@ -77,7 +77,7 @@ export default async function GivingPage() {
             Numéro Mobile Money du pasteur : <span className="font-display text-lg font-bold text-night">{formatPhone(pastorPhone)}</span>
           </p>
         )}
-        <ActionForm action={declareGift} hidden={{ category: "tithe" }} submitLabel="J'ai envoyé ma dîme : prévenir le pasteur" variant="primary">
+        <ActionForm action={declareGift} hidden={{ category: "tithe" }} submitLabel="J'ai envoyé ma dîme : prévenir le pasteur" variant="primary" celebrate={{ code: "tithes", title: "Dîme envoyée", verse: "Apportez à la maison du trésor toutes les dîmes.", verseRef: "Malachie 3:10" }}>
           <div className="grid grid-cols-2 gap-3">
             <TextField label="Montant (FCFA)" name="amount" inputMode="numeric" required />
             <SelectField label="Par" name="method" options={methods} defaultValue="orange_money" />
@@ -88,7 +88,7 @@ export default async function GivingPage() {
 
       <FormCard title="Offrande et dons" subtitle="Offrande, don, action de grâce : à la caisse de l'église." icon="hand-heart" tone="royal">
         <p className="mb-3 rounded-2xl bg-white/80 p-3 text-sm">{howTo}</p>
-        <ActionForm action={declareGift} submitLabel="J'ai donné : prévenir la caisse" variant="primary">
+        <ActionForm action={declareGift} submitLabel="J'ai donné : prévenir la caisse" variant="primary" celebrate={{ code: "giving", title: "Merci pour votre don !", verse: "Dieu aime celui qui donne avec joie.", verseRef: "2 Corinthiens 9:7" }}>
           <div className="grid grid-cols-2 gap-3">
             <SelectField
               label="Quoi"
@@ -126,7 +126,7 @@ export default async function GivingPage() {
                 {rest > 0 && p.campaigns?.status === "open" && (
                   <details className="rounded-xl bg-cloud px-3">
                     <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-royal">J&apos;ai versé une partie</summary>
-                    <ActionForm action={declareGift} hidden={{ category: "pledge", pledge_id: p.id }} submitLabel="Prévenir la caisse" className="flex flex-col gap-3 pb-3">
+                    <ActionForm action={declareGift} hidden={{ category: "pledge", pledge_id: p.id }} submitLabel="Prévenir la caisse" className="flex flex-col gap-3 pb-3" celebrate={{ code: "giving", title: "Engagement honoré", verse: "Que chacun donne comme il l'a résolu en son cœur.", verseRef: "2 Corinthiens 9:7" }}>
                       <div className="grid grid-cols-2 gap-3">
                         <TextField label="Montant" name="amount" inputMode="numeric" defaultValue={String(rest)} />
                         <SelectField label="Par" name="method" options={methods} defaultValue="orange_money" />
@@ -147,7 +147,7 @@ export default async function GivingPage() {
           {c.description && <p className="text-sm text-muted">{c.description}</p>}
           <details className="rounded-xl bg-cloud px-3">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-royal">Je m&apos;engage</summary>
-            <ActionForm action={selfPledge} hidden={{ campaign_id: c.id }} submitLabel="M'engager" className="flex flex-col gap-3 pb-3">
+            <ActionForm action={selfPledge} hidden={{ campaign_id: c.id }} submitLabel="M'engager" className="flex flex-col gap-3 pb-3" celebrate={{ code: "giving", title: "Engagement enregistré", verse: "Celui qui sème abondamment moissonnera abondamment.", verseRef: "2 Corinthiens 9:6" }}>
               <div className="grid grid-cols-2 gap-3">
                 <TextField label="Montant promis" name="amount" inputMode="numeric" required />
                 <TextField label="Avant le" name="due_date" type="date" />

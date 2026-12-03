@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCurrentArt } from "@/components/layout/PageArt";
+import { useBrand } from "@/components/BrandProvider";
 import { ModuleIcon } from "@/components/ui/icons";
+import { RoundIcon } from "@/components/ui/RoundIcon";
 
 /**
  * Bandeau en tête d'onglet, sur le modèle des bannières de Jean-Pierre (30/10/2026) :
@@ -16,6 +18,8 @@ import { ModuleIcon } from "@/components/ui/icons";
 export function PageTitle({ title, intro, plain = false }: { title: string; intro?: ReactNode; plain?: boolean }) {
   const art = useCurrentArt();
   const pathname = usePathname();
+  // Fidèles (style « Envol ») : icône ronde de la rubrique, illustration qui flotte doucement.
+  const member = useBrand().kind === "member";
   if (plain) {
     return (
       <div className="mb-4">
@@ -38,19 +42,22 @@ export function PageTitle({ title, intro, plain = false }: { title: string; intr
       <div className="flex min-h-36 items-stretch gap-2">
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-1">
           <div className="flex items-center gap-2.5">
-            {art && (
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-royal shadow-[0_6px_16px_-6px_rgb(21_70_184/0.35)]">
-                <ModuleIcon name={art.icon} className="size-6" strokeWidth={1.9} />
-              </span>
-            )}
+            {art &&
+              (member ? (
+                <RoundIcon code={art.code} icon={art.icon} size="hero" className="envol-pop" />
+              ) : (
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-royal shadow-[0_6px_16px_-6px_rgb(21_70_184/0.35)]">
+                  <ModuleIcon name={art.icon} className="size-6" strokeWidth={1.9} />
+                </span>
+              ))}
             {eyebrow && <p className="truncate font-display text-base font-medium text-ink/70">{eyebrow}</p>}
           </div>
-          <h1 className="font-display text-[1.625rem] font-extrabold leading-[1.08] text-night">{headline}</h1>
+          <h1 className={`font-display text-[1.625rem] font-extrabold leading-[1.08] text-night ${member ? "envol-slide" : ""}`}>{headline}</h1>
         </div>
         {picture && (
           <div
             aria-hidden
-            className="relative -my-4 -mr-4 w-[48%] shrink-0 self-stretch"
+            className={`relative -my-4 -mr-4 w-[48%] shrink-0 self-stretch ${member ? "envol-float" : ""}`}
             style={
               cutout
                 ? undefined

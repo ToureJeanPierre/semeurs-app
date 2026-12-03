@@ -58,7 +58,7 @@ export default async function LifeEventsPage() {
 
       <Card className="flex flex-col gap-3 shadow-card">
         <h2 className="text-lg font-semibold">Signaler</h2>
-        <ActionForm action={reportLifeEvent} submitLabel="Prévenir le père de famille et le pasteur" variant="primary">
+        <ActionForm action={reportLifeEvent} submitLabel="Prévenir le père de famille et le pasteur" variant="primary" celebrate={{ code: "life_events", title: "C'est transmis", verse: "Portez les fardeaux les uns des autres.", verseRef: "Galates 6:2" }}>
           <PersonPicker name="person_id" label="Qui est concerné" people={options} defaultId={access.personId} />
           <div className="grid grid-cols-2 gap-3">
             <SelectField label="Événement" name="kind" options={kinds} />

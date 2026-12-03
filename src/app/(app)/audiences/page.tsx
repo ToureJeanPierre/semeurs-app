@@ -116,7 +116,7 @@ export default async function AudiencesPage() {
         {byDay.size === 0 ? (
           <p className="text-muted">Tous les créneaux des prochaines semaines sont pris.</p>
         ) : (
-          <ActionForm action={requestAppointment} submitLabel="Envoyer la demande" variant="primary">
+          <ActionForm action={requestAppointment} submitLabel="Envoyer la demande" variant="primary" celebrate={{ code: "audiences", title: "Demande envoyée", verse: "Venez à moi, vous tous qui êtes fatigués et chargés.", verseRef: "Matthieu 11:28" }}>
             {[...byDay.entries()].map(([day, times]) => (
               <fieldset key={day}>
                 <legend className="mb-2 text-sm font-semibold capitalize">{day}</legend>

@@ -17,7 +17,7 @@ export function DeclareForm({
   periods?: string[];
 }) {
   return (
-    <ActionForm action={declarePayment} hidden={{ heading_id: headingId }} submitLabel="Déclarer mon versement" className="flex flex-col gap-3 pb-3">
+    <ActionForm action={declarePayment} hidden={{ heading_id: headingId }} submitLabel="Déclarer mon versement" className="flex flex-col gap-3 pb-3" celebrate={{ code: "contributions", title: "Versement déclaré", verse: "Que tout se fasse avec bienséance et avec ordre.", verseRef: "1 Corinthiens 14:40" }}>
       <div className="grid grid-cols-2 gap-3">
         <TextField label="Montant (FCFA)" name="amount" inputMode="numeric" defaultValue={suggested ? String(suggested) : ""} required />
         <SelectField label="Payé par" name="method" options={methods} defaultValue="orange_money" />

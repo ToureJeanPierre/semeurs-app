@@ -87,7 +87,7 @@ export default async function EvangelismPage() {
       />
 
       <FormCard title="Personne rencontrée" subtitle="Notez-la en quelques secondes." icon="heart-handshake" tone="green">
-        <ActionForm action={quickContact} submitLabel="Enregistrer" variant="primary">
+        <ActionForm action={quickContact} submitLabel="Enregistrer" variant="primary" celebrate={{ code: "evangelism", title: "Une âme de plus !", verse: "Allez, faites de toutes les nations des disciples.", verseRef: "Matthieu 28:19" }}>
           <div className="grid grid-cols-2 gap-3">
             <TextField label="Nom" name="last_name" required />
             <TextField label="Prénom(s)" name="first_name" required />

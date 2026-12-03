@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Comfortaa, Dancing_Script, Figtree, Outfit } from "next/font/google";
+import { Bricolage_Grotesque, Comfortaa, Dancing_Script, Figtree, Outfit } from "next/font/google";
 import { BrandProvider } from "@/components/BrandProvider";
 import { MotionProvider } from "@/components/MotionProvider";
 import { getBrand } from "@/lib/brand";
@@ -33,6 +33,14 @@ const outfit = Outfit({
   weight: ["600", "800"],
 });
 
+// Style « Envol » de l'application des fidèles (choix de Jean-Pierre du 03/12/2026) :
+// libellés des icônes rondes, du menu et des écrans de réussite.
+const envol = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
 /** Nom, icônes et couleur selon l'application ouverte (fidèles ou administration). */
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand();
@@ -64,7 +72,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr-CI"
-      className={`${figtree.variable} ${outfit.variable} ${script.variable} ${rounded.variable} h-full antialiased`}
+      className={`${figtree.variable} ${outfit.variable} ${script.variable} ${rounded.variable} ${envol.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SplashScreen logo={brand.logo} name={brand.kind === "admin" ? "Administration" : brand.name} />

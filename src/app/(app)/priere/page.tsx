@@ -57,7 +57,7 @@ export default async function PrayerPage() {
                 <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-ok-text">
                   <Sparkles aria-hidden className="size-4" /> Prière exaucée
                 </summary>
-                <ActionForm action={markAnswered} hidden={{ request_id: r.id }} submitLabel="Rendre gloire" className="flex flex-col gap-3 pb-3">
+                <ActionForm action={markAnswered} hidden={{ request_id: r.id }} submitLabel="Rendre gloire" className="flex flex-col gap-3 pb-3" celebrate={{ code: "prayer", title: "Gloire à Dieu !", verse: "Rendez grâces en toutes choses.", verseRef: "1 Thessaloniciens 5:18" }}>
                   <TextField label="Votre témoignage (facultatif)" name="answered_note" />
                 </ActionForm>
               </details>
@@ -80,7 +80,7 @@ export default async function PrayerPage() {
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-5">
       <PageTitle title="Prières" />
       <FormCard title="Mon sujet de prière" subtitle="L'église prie avec vous." icon="hands-praying" tone="gold">
-        <ActionForm action={addPrayerRequest} submitLabel="Déposer mon sujet" variant="primary">
+        <ActionForm action={addPrayerRequest} submitLabel="Déposer mon sujet" variant="primary" celebrate={{ code: "prayer", title: "Sujet déposé", verse: "Demandez, et l'on vous donnera.", verseRef: "Matthieu 7:7" }}>
           <TextAreaField label="Pour quoi voulez-vous que l'on prie ?" name="body" rows={4} required placeholder="Ma santé, mon travail, ma famille…" />
           <label className="flex min-h-11 items-start gap-3 text-sm">
             <input type="checkbox" name="confidential" className="mt-1 size-5 accent-royal" />
