@@ -357,16 +357,16 @@ envoi automatique de SMS, API WhatsApp Business, paiement en ligne direct.
 
 ---
 
-## 8. Décisions à confirmer par Jean-Pierre (et le pasteur)
+## 8. Décisions de Jean-Pierre (et du pasteur)
 
 | # | Question | Option A | Option B | Proposition |
 | --- | --- | --- | --- | --- |
-| D1 | Indisponibilité : bloquer un **jour entier** ou aussi des **créneaux** ? | Jour entier (simple) | Jour ou plage horaire | A |
+| D1 | Indisponibilité du pasteur | — | — | **Tranché (03/12) : journée entière. Par défaut, les entretiens du jour sont reportés (le pasteur propose une autre date). Il peut laisser une consigne aux personnes concernées (jeûne, prière…). S'il en voit le besoin, et seulement alors, il désigne au cas par cas un responsable pour une personne en besoin urgent. Aucun responsable automatique.** |
 | D2 | La dîme : qui la voit ? | — | — | **Tranché : le pasteur seul (détail, total, bilan)** |
-| D3 | Offrande à distance : quel destinataire par défaut ? | Caissier | Pasteur | Au choix du pasteur, caissier proposé |
-| D4 | Programme : les fidèles voient-ils le **thème** du culte ? | Oui | Non | A |
+| D3 | Offrande à distance : quel destinataire ? | — | — | **En attente de la décision du pasteur.** Réglage prévu dans les Paramètres ; l'offrande à distance reste fermée tant qu'il n'a pas choisi. |
+| D4 | Thème du culte | — | — | **Tranché (03/12) : caché avant le culte, visible dès le début du culte. Case « Montrer le thème à l'avance » par culte pour l'annoncer plus tôt.** |
 | D5 | Caisse d'équipe : qui la gère ? | — | — | **Tranché : l'équipe seule, sans plafond ni trésorerie de l'église** |
-| D6 | Tenues : paiement suivi comme une cotisation (reçu) ? | Oui | Non, simple pointage « payé » | A |
+| D6 | Tenues | — | — | **Tranché (03/12) : pas de module spécial. Une tenue (sortie de famille, uniforme des chantres…) est une rubrique de cotisation libre de la famille ou de l'équipe : on la crée, on la lance, chacun voit ce qu'il doit et a payé, numéro du trésorier affiché, tout est tracé.** |
 
 ## 9. Ordre de réalisation proposé
 
